@@ -1,0 +1,2521 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>每日打卡 · 治愈小日常</title>
+<style>
+/* ===== CSS 变量 — 淡绿治愈系 ===== */
+:root {
+  --bg: #F0F7F4;
+  --card-bg: #FFFFFF;
+  --primary: #81C784;
+  --primary-dark: #66BB6A;
+  --primary-light: #C8E6C9;
+  --primary-pale: #E8F5E9;
+  --text: #333333;
+  --text-secondary: #777777;
+  --text-light: #AAAAAA;
+  --done: #A5D6A7;
+  --undone: #EFEFEF;
+  --warn: #FFF3E0;
+  --warn-border: #FFCC80;
+  --pink: #F8BBD0;
+  --divider: #E8F5E9;
+  --shadow: 0 2px 12px rgba(0,0,0,0.06);
+  --shadow-hover: 0 4px 16px rgba(129,199,132,0.3);
+  --radius-card: 12px;
+  --radius-btn: 8px;
+  --radius-input: 8px;
+  --radius-tag: 16px;
+}
+
+/* ===== 基础样式 ===== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app-container {
+  width: 100%;
+  max-width: 600px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  padding-bottom: 80px;
+}
+
+/* ===== 头部区域 ===== */
+.app-header {
+  padding: 20px 16px 8px;
+  text-align: center;
+}
+
+.app-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--primary-dark);
+  letter-spacing: 1px;
+  margin-bottom: 10px;
+}
+
+.quote-box {
+  background: var(--primary-pale);
+  border-radius: var(--radius-tag);
+  padding: 10px 18px;
+  font-size: 14px;
+  color: var(--primary-dark);
+  display: inline-block;
+  max-width: 100%;
+  transition: opacity 0.5s ease;
+  cursor: pointer;
+  user-select: none;
+}
+
+.quote-box:active { opacity: 0.7; }
+
+/* ===== 主内容区域 ===== */
+.main-content {
+  flex: 1;
+  padding: 8px 16px;
+  overflow-y: auto;
+}
+
+.tab-content { display: none; }
+.tab-content.active { display: block; animation: fadeIn 0.3s ease; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== 卡片样式 ===== */
+.card {
+  background: var(--card-bg);
+  border-radius: var(--radius-card);
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+
+.card-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ===== 打卡项 ===== */
+.checkin-item {
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid var(--divider);
+  padding: 10px 0;
+  transition: all 0.3s ease;
+}
+
+.checkin-item:last-child { border-bottom: none; }
+
+.checkin-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.checkin-icon { font-size: 22px; flex-shrink: 0; }
+
+.checkin-label {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.checkin-label.done {
+  color: var(--text-light);
+  text-decoration: line-through;
+}
+
+/* 自定义勾选框 */
+.checkbox {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--primary-light);
+  flex-shrink: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.25s ease;
+  position: relative;
+}
+
+.checkbox.checked {
+  background: var(--primary);
+  border-color: var(--primary);
+  animation: popIn 0.3s ease;
+}
+
+.checkbox.checked::after {
+  content: '✓';
+  color: #fff;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+@keyframes popIn {
+  0% { transform: scale(0.8); }
+  50% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+/* 原因输入框 */
+.reason-area {
+  margin-top: 8px;
+  margin-left: 32px;
+  display: none;
+}
+
+.reason-area.show { display: block; }
+
+.reason-input {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--warn-border);
+  border-radius: var(--radius-input);
+  background: var(--warn);
+  font-size: 13px;
+  color: var(--text);
+  font-family: inherit;
+  resize: none;
+  outline: none;
+  transition: border-color 0.3s ease;
+}
+
+.reason-input:focus { border-color: #FFB74D; }
+
+.reason-input::placeholder { color: #BCAAA4; }
+
+/* 阅读扩展区 */
+.reading-area {
+  margin-top: 8px;
+  margin-left: 32px;
+  display: none;
+}
+
+.reading-area.show { display: flex; flex-direction: column; gap: 6px; }
+
+.reading-input {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--primary-light);
+  border-radius: var(--radius-input);
+  font-size: 13px;
+  color: var(--text);
+  font-family: inherit;
+  outline: none;
+}
+
+.reading-input:focus { border-color: var(--primary); }
+
+.reading-input::placeholder { color: var(--text-light); }
+
+/* 打卡项管理按钮 */
+.item-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.btn-icon {
+  background: none;
+  border: none;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 4px;
+  opacity: 0.4;
+  transition: opacity 0.2s;
+}
+
+.btn-icon:hover { opacity: 1; }
+
+.add-item-row {
+  margin-top: 10px;
+  display: flex;
+  gap: 8px;
+}
+
+.add-item-input {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px dashed var(--primary-light);
+  border-radius: var(--radius-input);
+  font-size: 13px;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+}
+
+.add-item-input:focus { border-color: var(--primary); border-style: solid; }
+
+.btn-add {
+  padding: 8px 16px;
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-btn);
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+
+.btn-add:hover { background: var(--primary-dark); }
+
+/* 编辑模式 */
+.edit-item-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex: 1;
+}
+
+.edit-item-input {
+  flex: 1;
+  padding: 4px 8px;
+  border: 1px solid var(--primary);
+  border-radius: var(--radius-input);
+  font-size: 13px;
+  outline: none;
+  font-family: inherit;
+}
+
+.btn-small {
+  padding: 4px 10px;
+  border: none;
+  border-radius: var(--radius-btn);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.btn-save { background: var(--primary); color: #fff; }
+.btn-cancel { background: var(--undone); color: var(--text-secondary); }
+
+/* ===== 复盘区 ===== */
+.reflection-area {
+  width: 100%;
+  min-height: 120px;
+  padding: 12px;
+  border: 1px solid var(--primary-light);
+  border-radius: var(--radius-input);
+  font-size: 14px;
+  color: var(--text);
+  font-family: inherit;
+  line-height: 1.6;
+  resize: vertical;
+  outline: none;
+  background: #FAFAFA;
+  transition: border-color 0.3s, background 0.3s;
+}
+
+.reflection-area:focus {
+  border-color: var(--primary);
+  background: #fff;
+}
+
+.reflection-area::placeholder { color: var(--text-light); }
+
+.reflection-hint {
+  font-size: 12px;
+  color: var(--text-light);
+  margin-top: 6px;
+  text-align: right;
+}
+
+/* ===== 底部导航 ===== */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 600px;
+  display: flex;
+  background: var(--card-bg);
+  border-top: 1px solid var(--divider);
+  box-shadow: 0 -2px 8px rgba(0,0,0,0.04);
+  z-index: 100;
+}
+
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 0;
+  cursor: pointer;
+  color: var(--text-light);
+  transition: color 0.3s;
+  user-select: none;
+}
+
+.nav-item.active { color: var(--primary); }
+
+.nav-icon { font-size: 22px; }
+
+.nav-label { font-size: 11px; margin-top: 2px; }
+
+/* ===== 日历页 ===== */
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.calendar-month {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.btn-month {
+  background: var(--primary-light);
+  border: none;
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  font-size: 16px;
+  cursor: pointer;
+  color: var(--primary-dark);
+  transition: background 0.2s;
+}
+
+.btn-month:hover { background: var(--primary); color: #fff; }
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  text-align: center;
+}
+
+.calendar-day-header {
+  font-size: 12px;
+  color: var(--text-light);
+  padding: 6px 0;
+}
+
+.calendar-day {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+}
+
+.calendar-day:hover { background: var(--primary-pale); }
+
+.calendar-day.today {
+  font-weight: 700;
+  color: var(--primary-dark);
+  border: 2px solid var(--primary);
+}
+
+.calendar-day.other-month { color: var(--text-light); opacity: 0.4; }
+
+.calendar-day.has-data { background: var(--primary-pale); }
+.calendar-day.has-data.all-done { background: var(--primary); color: #fff; }
+.calendar-day.has-data.most-done { background: var(--primary-light); color: var(--primary-dark); }
+.calendar-day.has-data.half-done { background: #E8F5E9; color: var(--primary); }
+
+/* ===== 小结页 ===== */
+.period-tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.period-btn {
+  flex: 1;
+  padding: 10px;
+  border: 2px solid var(--primary-light);
+  border-radius: var(--radius-btn);
+  background: #fff;
+  font-size: 14px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.3s;
+  font-family: inherit;
+}
+
+.period-btn.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
+.progress-bar-wrapper {
+  height: 14px;
+  background: var(--primary-pale);
+  border-radius: 7px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary-light), var(--primary));
+  border-radius: 7px;
+  transition: width 0.6s ease;
+  min-width: 0;
+}
+
+.progress-text {
+  font-size: 13px;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.streak-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.streak-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--primary-pale);
+  border-radius: var(--radius-btn);
+  font-size: 13px;
+}
+
+.streak-icon { font-size: 18px; }
+
+.streak-count {
+  font-weight: 700;
+  color: var(--primary-dark);
+  margin-left: auto;
+}
+
+.reading-summary {
+  font-size: 13px;
+}
+
+.reading-book-item {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--divider);
+}
+
+.reading-book-item:last-child { border-bottom: none; }
+
+.reading-book-title {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.reading-book-thought {
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.no-data {
+  color: var(--text-light);
+  font-size: 13px;
+}
+
+.goal-list { margin-bottom: 10px; }
+
+.goal-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--divider);
+}
+
+.goal-item:last-child { border-bottom: none; }
+
+.goal-check {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--primary-light);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.25s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.goal-check.done {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.goal-check.done::after {
+  content: '✓';
+  color: #fff;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.goal-text {
+  flex: 1;
+  font-size: 14px;
+}
+
+.goal-text.finished {
+  text-decoration: line-through;
+  color: var(--text-light);
+}
+
+.goal-reward {
+  font-size: 12px;
+  color: var(--text-secondary);
+  background: var(--warn);
+  padding: 2px 8px;
+  border-radius: var(--radius-tag);
+  white-space: nowrap;
+}
+
+.goal-delete {
+  background: none;
+  border: none;
+  font-size: 14px;
+  cursor: pointer;
+  opacity: 0.3;
+  transition: opacity 0.2s;
+  padding: 2px;
+}
+
+.goal-delete:hover { opacity: 1; }
+
+.add-goal-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* ===== 日期详情弹窗 ===== */
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.3);
+  z-index: 200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-overlay.show { display: flex; }
+
+.modal-card {
+  background: #fff;
+  border-radius: var(--radius-card);
+  padding: 20px;
+  width: 90%;
+  max-width: 400px;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.modal-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 14px;
+  text-align: center;
+}
+
+.modal-close {
+  display: block;
+  margin: 16px auto 0;
+  padding: 8px 24px;
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-btn);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.modal-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  font-size: 14px;
+}
+
+.modal-item .dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.dot.done { background: var(--primary); }
+.dot.undone { background: #E0E0E0; }
+
+.modal-reason {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-left: 16px;
+  margin-bottom: 4px;
+}
+
+.modal-reflection {
+  margin-top: 12px;
+  padding: 10px;
+  background: var(--primary-pale);
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+/* ===== Toast 提示 ===== */
+.toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #333;
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: var(--radius-tag);
+  font-size: 13px;
+  z-index: 300;
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+
+.toast.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ===== 运动女孩 ===== */
+.girl-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.girl-stage {
+  width: 120px;
+  height: 160px;
+  position: relative;
+  transition: all 0.6s ease;
+}
+
+/* 女孩身体 */
+.girl-body {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  transition: all 0.6s ease;
+  background: #FFE0E5;
+}
+
+/* 女孩头部 */
+.girl-head {
+  position: absolute;
+  border-radius: 50%;
+  background: #FFE8D6;
+  transition: all 0.6s ease;
+}
+
+/* 面部 */
+.girl-face {
+  position: absolute;
+  transition: all 0.6s ease;
+}
+
+.girl-eye {
+  position: absolute;
+  border-radius: 50%;
+  background: #5D4037;
+  transition: all 0.4s ease;
+}
+
+.girl-mouth {
+  position: absolute;
+  transition: all 0.4s ease;
+}
+
+.girl-blush {
+  position: absolute;
+  border-radius: 50%;
+  background: #FFB0B0;
+  opacity: 0.5;
+  transition: all 0.6s ease;
+}
+
+.girl-hair {
+  position: absolute;
+  border-radius: 50% 50% 0 0;
+  background: #5D4037;
+  transition: all 0.6s ease;
+}
+
+/* 阶段1：圆滚滚团子 (0-2天) */
+.girl-stage-1 .girl-body {
+  width: 80px; height: 80px;
+  bottom: 20px;
+  background: #FFE0E5;
+  box-shadow: inset -5px -5px 10px rgba(233,165,165,0.3);
+}
+
+.girl-stage-1 .girl-head {
+  width: 60px; height: 60px;
+  top: 8px;
+  left: 50%; margin-left: -30px;
+}
+
+.girl-stage-1 .girl-hair {
+  width: 62px; height: 22px;
+  top: 6px;
+  left: 50%; margin-left: -31px;
+  background: #6D4C41;
+}
+
+.girl-stage-1 .girl-eye {
+  width: 5px; height: 8px;
+  top: 30px;
+  border-radius: 3px;
+}
+
+.girl-stage-1 .girl-eye.left { left: 18px; }
+.girl-stage-1 .girl-eye.right { right: 18px; }
+
+.girl-stage-1 .girl-mouth {
+  width: 8px; height: 4px;
+  border-radius: 0 0 8px 8px;
+  border-bottom: 2px solid #E0A0A0;
+  top: 40px;
+  left: 50%; margin-left: -4px;
+}
+
+.girl-stage-1 .girl-blush {
+  width: 10px; height: 6px;
+  top: 34px;
+}
+
+.girl-stage-1 .girl-blush.left { left: 10px; }
+.girl-stage-1 .girl-blush.right { right: 10px; }
+
+.girl-stage-1 .girl-limb {
+  position: absolute;
+  background: #FFE0E5;
+  border-radius: 10px;
+  transition: all 0.6s ease;
+}
+
+/* 阶段2：开始变化 (3-6天) */
+.girl-stage-2 .girl-body {
+  width: 72px; height: 82px;
+  bottom: 20px;
+  background: #FFD8E0;
+  box-shadow: inset -5px -5px 10px rgba(233,165,165,0.3);
+}
+
+.girl-stage-2 .girl-head {
+  width: 58px; height: 58px;
+  top: 10px;
+  left: 50%; margin-left: -29px;
+}
+
+.girl-stage-2 .girl-hair {
+  width: 60px; height: 20px;
+  top: 8px;
+  left: 50%; margin-left: -30px;
+  background: #6D4C41;
+}
+
+.girl-stage-2 .girl-eye {
+  width: 6px; height: 7px;
+  border-radius: 50%;
+  top: 30px;
+}
+
+.girl-stage-2 .girl-eye.left { left: 18px; }
+.girl-stage-2 .girl-eye.right { right: 18px; }
+
+.girl-stage-2 .girl-mouth {
+  width: 10px; height: 5px;
+  border-radius: 0 0 10px 10px;
+  border-bottom: 2px solid #E57373;
+  top: 39px;
+  left: 50%; margin-left: -5px;
+}
+
+.girl-stage-2 .girl-blush {
+  width: 10px; height: 6px;
+  top: 33px;
+  opacity: 0.6;
+}
+
+.girl-stage-2 .girl-blush.left { left: 11px; }
+.girl-stage-2 .girl-blush.right { right: 11px; }
+
+.girl-stage-2 .girl-sweat {
+  position: absolute;
+  width: 6px; height: 8px;
+  border-radius: 50%;
+  background: #81D4FA;
+  top: 18px;
+  right: 20px;
+  animation: sweatDrop 1.5s ease-in-out infinite;
+}
+
+@keyframes sweatDrop {
+  0%, 100% { transform: translateY(0); opacity: 0.8; }
+  50% { transform: translateY(6px); opacity: 0.3; }
+}
+
+/* 阶段3：初见成效 (7-13天) */
+.girl-stage-3 .girl-body {
+  width: 60px; height: 85px;
+  border-radius: 30px 30px 25px 25px;
+  bottom: 18px;
+  background: #FFD0DC;
+}
+
+.girl-stage-3 .girl-head {
+  width: 54px; height: 54px;
+  top: 12px;
+  left: 50%; margin-left: -27px;
+}
+
+.girl-stage-3 .girl-hair {
+  width: 56px; height: 20px;
+  top: 10px;
+  left: 50%; margin-left: -28px;
+  background: #6D4C41;
+}
+
+/* 马尾辫 */
+.girl-stage-3 .girl-ponytail {
+  position: absolute;
+  width: 10px; height: 20px;
+  background: #6D4C41;
+  border-radius: 5px 5px 3px 3px;
+  top: 5px;
+  right: 10px;
+  transform: rotate(15deg);
+}
+
+.girl-stage-3 .girl-eye {
+  width: 7px; height: 8px;
+  border-radius: 50%;
+  top: 30px;
+}
+
+.girl-stage-3 .girl-eye.left { left: 15px; }
+.girl-stage-3 .girl-eye.right { right: 15px; }
+
+.girl-stage-3 .girl-eyebrow {
+  position: absolute;
+  width: 8px; height: 2px;
+  background: #5D4037;
+  border-radius: 1px;
+  top: 26px;
+}
+
+.girl-stage-3 .girl-eyebrow.left { left: 14px; }
+.girl-stage-3 .girl-eyebrow.right { right: 14px; }
+
+.girl-stage-3 .girl-mouth {
+  width: 10px; height: 5px;
+  border-radius: 0 0 10px 10px;
+  border-bottom: 2px solid #E57373;
+  top: 38px;
+  left: 50%; margin-left: -5px;
+}
+
+.girl-stage-3 .girl-blush {
+  width: 9px; height: 5px;
+  top: 33px;
+  opacity: 0.7;
+  background: #FF8080;
+}
+
+.girl-stage-3 .girl-blush.left { left: 8px; }
+.girl-stage-3 .girl-blush.right { right: 8px; }
+
+/* 头带 */
+.girl-stage-3 .girl-headband {
+  position: absolute;
+  width: 54px; height: 4px;
+  background: #81C784;
+  border-radius: 2px;
+  top: 22px;
+  left: 50%; margin-left: -27px;
+}
+
+/* 阶段4：体态变好 (14-29天) */
+.girl-stage-4 .girl-body {
+  width: 55px; height: 90px;
+  border-radius: 28px 28px 22px 22px;
+  bottom: 16px;
+  background: #FFCDD6;
+}
+
+.girl-stage-4 .girl-head {
+  width: 50px; height: 50px;
+  top: 14px;
+  left: 50%; margin-left: -25px;
+}
+
+.girl-stage-4 .girl-hair {
+  width: 52px; height: 22px;
+  top: 12px;
+  left: 50%; margin-left: -26px;
+  background: #5D4037;
+}
+
+.girl-stage-4 .girl-ponytail {
+  position: absolute;
+  width: 10px; height: 24px;
+  background: #5D4037;
+  border-radius: 5px 5px 3px 3px;
+  top: 3px;
+  right: 8px;
+  transform: rotate(20deg);
+}
+
+.girl-stage-4 .girl-eye {
+  width: 8px; height: 9px;
+  border-radius: 50%;
+  top: 28px;
+  background: #4E342E;
+}
+
+.girl-stage-4 .girl-eye.left { left: 13px; }
+.girl-stage-4 .girl-eye.right { right: 13px; }
+
+/* 眼睛高光 */
+.girl-stage-4 .girl-eye::after {
+  content: '';
+  position: absolute;
+  width: 3px; height: 3px;
+  background: #fff;
+  border-radius: 50%;
+  top: 2px;
+  left: 2px;
+}
+
+.girl-stage-4 .girl-eyebrow {
+  position: absolute;
+  width: 9px; height: 2px;
+  background: #5D4037;
+  border-radius: 1px;
+  top: 24px;
+}
+
+.girl-stage-4 .girl-eyebrow.left { left: 12px; transform: rotate(-5deg); }
+.girl-stage-4 .girl-eyebrow.right { right: 12px; transform: rotate(5deg); }
+
+.girl-stage-4 .girl-mouth {
+  width: 12px; height: 6px;
+  border-radius: 0 0 12px 6px;
+  background: #FF8A80;
+  top: 36px;
+  left: 50%; margin-left: -6px;
+}
+
+.girl-stage-4 .girl-blush {
+  width: 8px; height: 5px;
+  top: 31px;
+  opacity: 0.6;
+  background: #FF8080;
+}
+
+.girl-stage-4 .girl-blush.left { left: 6px; }
+.girl-stage-4 .girl-blush.right { right: 6px; }
+
+/* 阶段5：理想状态 (30天+) */
+.girl-stage-5 .girl-body {
+  width: 50px; height: 95px;
+  border-radius: 26px 26px 20px 20px;
+  bottom: 14px;
+  background: #FFC0CB;
+}
+
+.girl-stage-5 .girl-head {
+  width: 48px; height: 48px;
+  top: 15px;
+  left: 50%; margin-left: -24px;
+}
+
+.girl-stage-5 .girl-hair {
+  width: 50px; height: 24px;
+  top: 13px;
+  left: 50%; margin-left: -25px;
+  background: #4E342E;
+}
+
+.girl-stage-5 .girl-ponytail {
+  position: absolute;
+  width: 10px; height: 28px;
+  background: #4E342E;
+  border-radius: 5px 5px 3px 3px;
+  top: 1px;
+  right: 6px;
+  transform: rotate(25deg);
+}
+
+.girl-stage-5 .girl-eye {
+  width: 9px; height: 10px;
+  border-radius: 50%;
+  top: 27px;
+  background: #3E2723;
+}
+
+.girl-stage-5 .girl-eye.left { left: 12px; }
+.girl-stage-5 .girl-eye.right { right: 12px; }
+
+.girl-stage-5 .girl-eye::after {
+  content: '';
+  position: absolute;
+  width: 4px; height: 4px;
+  background: #fff;
+  border-radius: 50%;
+  top: 1px;
+  left: 2px;
+}
+
+/* 星星眼 */
+.girl-stage-5 .girl-star {
+  position: absolute;
+  top: 25px;
+  color: #FFD54F;
+  font-size: 10px;
+  animation: twinkle 1s ease-in-out infinite;
+}
+
+.girl-stage-5 .girl-star.l { left: 6px; animation-delay: 0s; }
+.girl-stage-5 .girl-star.r { right: 4px; animation-delay: 0.5s; }
+
+@keyframes twinkle {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.3; transform: scale(0.6); }
+}
+
+.girl-stage-5 .girl-eyebrow {
+  position: absolute;
+  width: 9px; height: 2px;
+  background: #4E342E;
+  border-radius: 1px;
+  top: 23px;
+}
+
+.girl-stage-5 .girl-eyebrow.left { left: 11px; transform: rotate(-8deg); }
+.girl-stage-5 .girl-eyebrow.right { right: 11px; transform: rotate(8deg); }
+
+.girl-stage-5 .girl-mouth {
+  width: 14px; height: 8px;
+  border-radius: 0 0 14px 7px;
+  background: #FF5252;
+  top: 34px;
+  left: 50%; margin-left: -7px;
+}
+
+.girl-stage-5 .girl-blush {
+  width: 8px; height: 4px;
+  top: 30px;
+  opacity: 0.5;
+  background: #FF8080;
+}
+
+.girl-stage-5 .girl-blush.left { left: 5px; }
+.girl-stage-5 .girl-blush.right { right: 5px; }
+
+/* 小花头饰 */
+.girl-stage-5 .girl-flower {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  margin-left: -8px;
+  font-size: 16px;
+  animation: flowerBounce 2s ease-in-out infinite;
+}
+
+@keyframes flowerBounce {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-3px) rotate(5deg); }
+  75% { transform: translateY(-3px) rotate(-5deg); }
+}
+
+/* 庆祝粒子 */
+.girl-particles {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.particle {
+  position: absolute;
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  animation: particleFloat 2s ease-out forwards;
+}
+
+@keyframes particleFloat {
+  0% { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(-50px) scale(0); opacity: 0; }
+}
+
+.girl-info {
+  font-size: 13px;
+  color: var(--text-secondary);
+  text-align: center;
+  min-height: 20px;
+  transition: all 0.4s ease;
+}
+
+/* ===== 猫咪彩蛋 ===== */
+.cat-layer {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 500;
+  overflow: hidden;
+}
+
+.cat-fall {
+  position: absolute;
+  font-size: 40px;
+  top: -60px;
+  animation: catDrop 4s ease-in forwards;
+  cursor: default;
+}
+
+@keyframes catDrop {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  60% { transform: translateY(calc(100vh - 120px)) rotate(15deg); opacity: 1; }
+  70% { transform: translateY(calc(100vh - 100px)) rotate(-5deg); opacity: 0.9; }
+  80% { transform: translateY(calc(100vh - 110px)) rotate(3deg); opacity: 0.7; }
+  90% { transform: translateY(calc(100vh - 100px)) rotate(0deg); opacity: 0.4; }
+  100% { transform: translateY(calc(100vh - 95px)) rotate(0deg); opacity: 0; }
+}
+
+/* ===== 数据管理 ===== */
+.data-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.btn-data {
+  flex: 1;
+  padding: 10px 16px;
+  border: 2px solid var(--primary-light);
+  border-radius: var(--radius-btn);
+  background: #fff;
+  font-size: 14px;
+  color: var(--primary-dark);
+  cursor: pointer;
+  transition: all 0.3s;
+  font-family: inherit;
+}
+
+.btn-data:hover {
+  background: var(--primary-pale);
+  border-color: var(--primary);
+}
+
+.btn-data:active {
+  background: var(--primary);
+  color: #fff;
+}
+
+.data-hint {
+  font-size: 12px;
+  color: var(--text-light);
+  margin-top: 8px;
+  text-align: center;
+}
+
+/* ===== 响应式 ===== */
+@media (max-width: 480px) {
+  .app-title { font-size: 18px; }
+  .card { padding: 14px; }
+  .checkin-label { font-size: 14px; }
+}
+
+@media (min-width: 768px) {
+  .app-container { border-left: 1px solid var(--divider); border-right: 1px solid var(--divider); }
+  .card { padding: 20px; }
+  .checkin-label { font-size: 16px; }
+}
+</style>
+</head>
+<body>
+<!-- 猫咪彩蛋层 -->
+<div class="cat-layer" id="catLayer"></div>
+<div class="app-container">
+  <!-- 头部 -->
+  <header class="app-header">
+    <div class="app-title">🌿 每日打卡 · 治愈小日常</div>
+    <div class="quote-box" id="quoteBox">每一天都是崭新的开始 🌱</div>
+  </header>
+
+  <!-- 主内容 -->
+  <main class="main-content">
+
+    <!-- 标签页1：今日打卡 -->
+    <section class="tab-content active" id="tab-today">
+      <div class="card" id="checkinCard">
+        <div class="card-title">📋 今日打卡</div>
+        <div id="checkinList"></div>
+        <div class="add-item-row">
+          <input class="add-item-input" id="addItemInput" placeholder="+ 添加新的打卡项" maxlength="12">
+          <button class="btn-add" id="btnAddItem">添加</button>
+        </div>
+      </div>
+
+      <!-- 运动女孩 -->
+      <div class="card" id="girlCard">
+        <div class="card-title">🏃‍♀️ 运动女孩</div>
+        <div class="girl-container" id="girlContainer">
+          <div class="girl-stage" id="girlStage"></div>
+          <div class="girl-info" id="girlInfo">还没有开始运动哦，今天动起来吧！</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📝 今日复盘</div>
+        <textarea class="reflection-area" id="reflectionInput" placeholder="今天有什么想记录的？总结、小心得、小感悟……"></textarea>
+        <div class="reflection-hint" id="reflectionHint">输入内容后自动保存</div>
+      </div>
+    </section>
+
+    <!-- 标签页2：小结 -->
+    <section class="tab-content" id="tab-summary">
+      <!-- 周期切换 -->
+      <div class="period-tabs">
+        <button class="period-btn active" data-period="week">本周</button>
+        <button class="period-btn" data-period="month">本月</button>
+      </div>
+
+      <!-- 打卡完成率 -->
+      <div class="card">
+        <div class="card-title">📊 打卡完成率</div>
+        <div class="progress-bar-wrapper">
+          <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+        </div>
+        <div class="progress-text" id="progressText">完成 0/0 次打卡</div>
+      </div>
+
+      <!-- 连续打卡 -->
+      <div class="card">
+        <div class="card-title">🔥 连续打卡</div>
+        <div class="streak-list" id="streakList"></div>
+      </div>
+
+      <!-- 阅读小结 -->
+      <div class="card">
+        <div class="card-title">📚 阅读小结</div>
+        <div class="reading-summary" id="readingSummary">
+          <span class="no-data">暂无阅读记录</span>
+        </div>
+      </div>
+
+      <!-- 目标 -->
+      <div class="card">
+        <div class="card-title">🎯 目标</div>
+        <div class="goal-list" id="goalList"></div>
+        <div class="add-goal-row">
+          <input class="add-item-input" id="goalTextInput" placeholder="目标描述" maxlength="30">
+          <input class="add-item-input" id="goalRewardInput" placeholder="奖励（选填）" maxlength="20" style="flex:0.7">
+          <button class="btn-add" id="btnAddGoal">添加</button>
+        </div>
+      </div>
+
+      <!-- 数据管理 -->
+      <div class="card">
+        <div class="card-title">💾 数据管理</div>
+        <div class="data-actions">
+          <button class="btn-data" id="btnExport">📤 导出备份</button>
+          <button class="btn-data" id="btnImport">📥 导入恢复</button>
+          <input type="file" id="importFile" accept=".json" style="display:none">
+        </div>
+        <div class="data-hint">导出备份文件保存到手机，换设备时导入即可恢复数据</div>
+      </div>
+    </section>
+
+    <!-- 标签页3：日历 -->
+    <section class="tab-content" id="tab-calendar">
+      <div class="card">
+        <div class="calendar-header">
+          <button class="btn-month" id="btnPrevMonth">◀</button>
+          <span class="calendar-month" id="calendarMonth">2026年5月</span>
+          <button class="btn-month" id="btnNextMonth">▶</button>
+        </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 底部导航 -->
+  <nav class="bottom-nav">
+    <div class="nav-item active" data-tab="tab-today">
+      <span class="nav-icon">📋</span>
+      <span class="nav-label">今日打卡</span>
+    </div>
+    <div class="nav-item" data-tab="tab-summary">
+      <span class="nav-icon">📊</span>
+      <span class="nav-label">小结</span>
+    </div>
+    <div class="nav-item" data-tab="tab-calendar">
+      <span class="nav-icon">📅</span>
+      <span class="nav-label">日历</span>
+    </div>
+  </nav>
+</div>
+
+<!-- 日历详情弹窗 -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-card" id="modalCard"></div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+
+/* ================================================================
+   数据管理模块
+   ================================================================ */
+
+const STORAGE_KEY = 'dailyCheckinApp';
+
+const DEFAULT_ITEMS = [
+  { id: 'zaoqi',    label: '早起',   icon: '🌅', hasReason: false, isReading: false },
+  { id: 'yundong',  label: '运动',   icon: '🏃', hasReason: false, isReading: false },
+  { id: 'yuedu',    label: '阅读',   icon: '📖', hasReason: false, isReading: true  },
+  { id: 'xuexi',    label: '学习',   icon: '📚', hasReason: false, isReading: false },
+  { id: 'gongzuo',  label: '工作',   icon: '💼', hasReason: false, isReading: false },
+  { id: 'buaoye',   label: '不熬夜', icon: '🌙', hasReason: true,  isReading: false },
+  { id: 'bulvjiao', label: '不焦虑', icon: '😊', hasReason: true,  isReading: false }
+];
+
+const DEFAULT_QUOTES = [
+  '每一天都是崭新的开始 🌱',
+  '你比昨天的自己更好了 ✨',
+  '慢慢来，比较快 🐢',
+  '温柔地对待自己，坚定地向前走 🌸',
+  '小坚持，大改变 💪',
+  '今天也是闪闪发光的一天 ✨',
+  '照顾好自己，就是最大的胜利 🌿',
+  '一步一个脚印，总会到达 🌈',
+  '不完美也没关系，你已经很棒了 🌻',
+  '每个清晨都是一份礼物 🎁'
+];
+
+function getToday() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function getWeekKey(date) {
+  const d = new Date(date);
+  const jan1 = new Date(d.getFullYear(), 0, 1);
+  const dayOfYear = Math.floor((d - jan1) / 86400000);
+  const weekNum = Math.ceil((dayOfYear + jan1.getDay() + 1) / 7);
+  return `${d.getFullYear()}-W${String(weekNum).padStart(2,'0')}`;
+}
+
+function getMonthKey(date) {
+  const d = new Date(date);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+}
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) { /* corrupted data, start fresh */ }
+  return createFreshData();
+}
+
+function createFreshData() {
+  return {
+    version: 1,
+    checkins: {},
+    checkinItems: JSON.parse(JSON.stringify(DEFAULT_ITEMS)),
+    goals: { weekly: {}, monthly: {} },
+    quotes: [...DEFAULT_QUOTES]
+  };
+}
+
+function saveData(data) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    return true;
+  } catch (e) {
+    showToast('存储空间不足，请清理旧数据');
+    return false;
+  }
+}
+
+function ensureTodayData(data) {
+  const today = getToday();
+  if (!data.checkins[today]) {
+    data.checkins[today] = {
+      items: {},
+      reasons: {},
+      reflection: '',
+      reading: { books: [] }
+    };
+  }
+  // 确保 reading 字段存在
+  if (!data.checkins[today].reading) {
+    data.checkins[today].reading = { books: [] };
+  }
+  // 初始化新打卡项
+  data.checkinItems.forEach(item => {
+    if (!(item.label in data.checkins[today].items)) {
+      data.checkins[today].items[item.label] = false;
+    }
+  });
+  return data;
+}
+
+/* ================================================================
+   全局状态
+   ================================================================ */
+
+let appData = loadData();
+appData = ensureTodayData(appData);
+saveData(appData);
+let currentTab = 'tab-today';
+let calendarYear, calendarMonth;
+
+/* ================================================================
+   工具函数
+   ================================================================ */
+
+function $(id) { return document.getElementById(id); }
+
+function showToast(msg) {
+  const toast = $('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toast._timeout);
+  toast._timeout = setTimeout(() => toast.classList.remove('show'), 2000);
+}
+
+/* ================================================================
+   打卡模块
+   ================================================================ */
+
+function renderCheckinList() {
+  const container = $('checkinList');
+  const today = getToday();
+  const todayData = appData.checkins[today];
+  let html = '';
+
+  appData.checkinItems.forEach((item, idx) => {
+    const isChecked = todayData.items[item.label] === true;
+    const reason = todayData.reasons[item.label] || '';
+    const isReading = item.isReading;
+    const books = isReading && todayData.reading ? todayData.reading.books || [] : [];
+
+    html += '<div class="checkin-item" data-idx="' + idx + '">';
+    html += '  <div class="checkin-row">';
+    html += '    <span class="checkbox' + (isChecked ? ' checked' : '') + '" data-action="toggle" data-idx="' + idx + '"></span>';
+    html += '    <span class="checkin-icon">' + item.icon + '</span>';
+    html += '    <span class="checkin-label' + (isChecked ? ' done' : '') + '">' + item.label + '</span>';
+    if (!item.isDefault) {
+      html += '    <div class="item-actions">';
+      html += '      <button class="btn-icon" data-action="edit" data-idx="' + idx + '" title="编辑">✏️</button>';
+      html += '      <button class="btn-icon" data-action="delete" data-idx="' + idx + '" title="删除">🗑️</button>';
+      html += '    </div>';
+    }
+    html += '  </div>';
+
+    // 原因输入区：所有项未勾选时均可填写原因
+    const showReason = !isChecked;
+    html += '  <div class="reason-area' + (showReason ? ' show' : '') + '">';
+    html += '    <textarea class="reason-input" data-idx="' + idx + '" placeholder="' + (item.hasReason ? '记录一下今天的情况...' : '为什么没完成呢？') + '" rows="2">' + escapeHtml(reason) + '</textarea>';
+    html += '  </div>';
+
+    // 阅读扩展区
+    if (isReading) {
+      html += '  <div class="reading-area' + (isChecked ? ' show' : '') + '" data-idx="' + idx + '">';
+      books.forEach((book, bi) => {
+        html += '    <input class="reading-input book-title" data-idx="' + idx + '" data-bi="' + bi + '" placeholder="书名" value="' + escapeHtml(book.title) + '">';
+        html += '    <input class="reading-input book-thought" data-idx="' + idx + '" data-bi="' + bi + '" placeholder="这本书的一句感悟" value="' + escapeHtml(book.thought) + '">';
+      });
+      html += '    <button class="btn-add" data-action="addBook" data-idx="' + idx + '" style="font-size:12px;">+ 添加书籍</button>';
+      html += '  </div>';
+    }
+
+    html += '</div>';
+  });
+
+  container.innerHTML = html;
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function toggleCheckin(idx) {
+  const today = getToday();
+  const item = appData.checkinItems[idx];
+  if (!item) return;
+  const label = item.label;
+  const current = appData.checkins[today].items[label] || false;
+  appData.checkins[today].items[label] = !current;
+
+  saveData(appData);
+  renderCheckinList();
+  if (item.label === '运动') renderExerciseGirl();
+}
+
+function saveReason(idx, value) {
+  const today = getToday();
+  const item = appData.checkinItems[idx];
+  if (!item) return;
+  appData.checkins[today].reasons[item.label] = value;
+  saveData(appData);
+}
+
+function saveBookData(idx, bi, field, value) {
+  const today = getToday();
+  const item = appData.checkinItems[idx];
+  if (!item || !item.isReading) return;
+  if (!appData.checkins[today].reading) {
+    appData.checkins[today].reading = { books: [] };
+  }
+  const books = appData.checkins[today].reading.books;
+  if (bi < books.length) {
+    books[bi][field] = value;
+  }
+  saveData(appData);
+}
+
+function addBook(idx) {
+  const today = getToday();
+  const item = appData.checkinItems[idx];
+  if (!item || !item.isReading) return;
+  if (!appData.checkins[today].reading) {
+    appData.checkins[today].reading = { books: [] };
+  }
+  appData.checkins[today].reading.books.push({ title: '', thought: '' });
+  saveData(appData);
+  renderCheckinList();
+}
+
+function addCheckinItem() {
+  const input = $('addItemInput');
+  const label = input.value.trim();
+  if (!label) return;
+  if (label.length > 12) {
+    showToast('打卡项名称最多12个字');
+    return;
+  }
+  // 检查是否已存在
+  if (appData.checkinItems.some(item => item.label === label)) {
+    showToast('该打卡项已存在');
+    return;
+  }
+
+  const id = 'custom_' + Date.now();
+  appData.checkinItems.push({
+    id: id,
+    label: label,
+    icon: '⭐',
+    hasReason: false,
+    isReading: false,
+    isDefault: false
+  });
+
+  // 为所有历史日期初始化此项
+  Object.keys(appData.checkins).forEach(date => {
+    appData.checkins[date].items[label] = false;
+  });
+
+  saveData(appData);
+  input.value = '';
+  renderCheckinList();
+  showToast('已添加「' + label + '」');
+}
+
+function editCheckinItem(idx) {
+  const item = appData.checkinItems[idx];
+  if (!item || item.isDefault) return;
+  const newLabel = prompt('修改打卡项名称：', item.label);
+  if (!newLabel || !newLabel.trim()) return;
+  const trimmed = newLabel.trim();
+  if (trimmed.length > 12) {
+    showToast('打卡项名称最多12个字');
+    return;
+  }
+  if (appData.checkinItems.some((it, i) => i !== idx && it.label === trimmed)) {
+    showToast('该打卡项已存在');
+    return;
+  }
+
+  const oldLabel = item.label;
+  // 更新历史数据中的键名
+  Object.keys(appData.checkins).forEach(date => {
+    if (oldLabel in appData.checkins[date].items) {
+      appData.checkins[date].items[trimmed] = appData.checkins[date].items[oldLabel];
+      delete appData.checkins[date].items[oldLabel];
+    }
+    if (appData.checkins[date].reasons && oldLabel in appData.checkins[date].reasons) {
+      appData.checkins[date].reasons[trimmed] = appData.checkins[date].reasons[oldLabel];
+      delete appData.checkins[date].reasons[oldLabel];
+    }
+  });
+  item.label = trimmed;
+  saveData(appData);
+  renderCheckinList();
+  showToast('已修改为「' + trimmed + '」');
+}
+
+function deleteCheckinItem(idx) {
+  const item = appData.checkinItems[idx];
+  if (!item || item.isDefault) return;
+  if (!confirm('确定删除「' + item.label + '」吗？历史数据中的此项记录也会被清除。')) return;
+
+  const label = item.label;
+  Object.keys(appData.checkins).forEach(date => {
+    delete appData.checkins[date].items[label];
+    if (appData.checkins[date].reasons) {
+      delete appData.checkins[date].reasons[label];
+    }
+  });
+  appData.checkinItems.splice(idx, 1);
+  saveData(appData);
+  renderCheckinList();
+  showToast('已删除「' + label + '」');
+}
+
+/* ================================================================
+   复盘模块
+   ================================================================ */
+
+function loadReflection() {
+  const today = getToday();
+  $('reflectionInput').value = appData.checkins[today].reflection || '';
+}
+
+function saveReflection(value) {
+  const today = getToday();
+  appData.checkins[today].reflection = value;
+  saveData(appData);
+  $('reflectionHint').textContent = value ? '已自动保存 ✓' : '输入内容后自动保存';
+  setTimeout(() => {
+    if ($('reflectionInput').value === value) {
+      $('reflectionHint').textContent = '输入内容后自动保存';
+    }
+  }, 1500);
+}
+
+/* ================================================================
+   日历模块
+   ================================================================ */
+
+function renderCalendar(year, month) {
+  calendarYear = year;
+  calendarMonth = month;
+  $('calendarMonth').textContent = year + '年' + (month + 1) + '月';
+
+  const grid = $('calendarGrid');
+  const today = getToday();
+  const dayHeaders = ['一', '二', '三', '四', '五', '六', '日'];
+
+  let html = '';
+  dayHeaders.forEach(d => {
+    html += '<div class="calendar-day-header">' + d + '</div>';
+  });
+
+  const firstDay = new Date(year, month, 1).getDay(); // 0=周日
+  const adjustedFirstDay = firstDay === 0 ? 6 : firstDay - 1; // 调整为周一起始
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const daysInPrevMonth = new Date(year, month, 0).getDate();
+
+  // 填充上月日期
+  for (let i = adjustedFirstDay - 1; i >= 0; i--) {
+    const d = daysInPrevMonth - i;
+    const dateStr = `${year}-${String(month).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    html += '<div class="calendar-day other-month">' + d + '</div>';
+  }
+
+  // 本月日期
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    let cls = 'calendar-day';
+    if (dateStr === today) cls += ' today';
+    if (appData.checkins[dateStr]) {
+      const data = appData.checkins[dateStr];
+      const total = appData.checkinItems.length;
+      if (total > 0) {
+        const doneCount = appData.checkinItems.filter(it => data.items[it.label] === true).length;
+        const ratio = doneCount / total;
+        cls += ' has-data';
+        if (ratio === 1) cls += ' all-done';
+        else if (ratio >= 0.7) cls += ' most-done';
+        else if (ratio >= 0.3) cls += ' half-done';
+      }
+    }
+    html += '<div class="' + cls + '" data-date="' + dateStr + '">' + d + '</div>';
+  }
+
+  // 填充下月日期（补齐6行）
+  const totalCells = adjustedFirstDay + daysInMonth;
+  const remaining = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
+  for (let d = 1; d <= remaining; d++) {
+    html += '<div class="calendar-day other-month">' + d + '</div>';
+  }
+
+  grid.innerHTML = html;
+}
+
+function showDateDetail(dateStr) {
+  const data = appData.checkins[dateStr];
+  if (!data) {
+    showToast('这一天还没有记录');
+    return;
+  }
+
+  let html = '<div class="modal-title">📅 ' + dateStr + '</div>';
+
+  appData.checkinItems.forEach(item => {
+    const done = data.items[item.label] === true;
+    html += '<div class="modal-item">';
+    html += '<span class="dot ' + (done ? 'done' : 'undone') + '"></span>';
+    html += '<span>' + item.icon + ' ' + item.label + (done ? ' ✓' : '') + '</span>';
+    html += '</div>';
+    if (!done && data.reasons && data.reasons[item.label]) {
+      html += '<div class="modal-reason">原因：' + escapeHtml(data.reasons[item.label]) + '</div>';
+    }
+  });
+
+  if (data.reading && data.reading.books && data.reading.books.length > 0) {
+    html += '<div style="margin-top:10px;font-size:14px;font-weight:600;">📚 阅读记录</div>';
+    data.reading.books.forEach(book => {
+      if (book.title) {
+        html += '<div class="modal-reason">《' + escapeHtml(book.title) + '》— ' + escapeHtml(book.thought || '暂无感悟') + '</div>';
+      }
+    });
+  }
+
+  if (data.reflection) {
+    html += '<div style="margin-top:10px;font-size:14px;font-weight:600;">📝 当日复盘</div>';
+    html += '<div class="modal-reflection">' + escapeHtml(data.reflection) + '</div>';
+  }
+
+  html += '<button class="modal-close" onclick="closeModal()">关闭</button>';
+  $('modalCard').innerHTML = html;
+  $('modalOverlay').classList.add('show');
+}
+
+function closeModal() {
+  $('modalOverlay').classList.remove('show');
+}
+
+/* ================================================================
+   金句模块
+   ================================================================ */
+
+function randomQuote() {
+  if (appData.quotes.length === 0) return '每一天都是崭新的开始 🌱';
+  return appData.quotes[Math.floor(Math.random() * appData.quotes.length)];
+}
+
+function refreshQuote() {
+  const box = $('quoteBox');
+  box.style.opacity = '0';
+  setTimeout(() => {
+    box.textContent = randomQuote();
+    box.style.opacity = '1';
+  }, 300);
+}
+
+/* ================================================================
+   标签页切换
+   ================================================================ */
+
+function switchTab(tabName) {
+  currentTab = tabName;
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+
+  const tabEl = $('tab-' + tabName.replace('tab-', ''));
+  if (tabEl) tabEl.classList.add('active');
+
+  const navEl = document.querySelector('[data-tab="' + tabName + '"]');
+  if (navEl) navEl.classList.add('active');
+
+  if (tabName === 'tab-calendar') {
+    const now = new Date();
+    renderCalendar(now.getFullYear(), now.getMonth());
+  } else if (tabName === 'tab-summary') {
+    renderSummary();
+  }
+}
+
+/* ================================================================
+   小结统计模块
+   ================================================================ */
+
+let summaryPeriod = 'week'; // 'week' or 'month'
+
+function getDateRange(period) {
+  const now = new Date();
+  const today = getToday();
+  if (period === 'week') {
+    // 本周一到现在
+    const dayOfWeek = now.getDay();
+    const mondayOffset = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+    const monday = new Date(now);
+    monday.setDate(now.getDate() - mondayOffset);
+    const dates = [];
+    for (let i = 0; i <= mondayOffset; i++) {
+      const d = new Date(monday);
+      d.setDate(monday.getDate() + i);
+      dates.push(formatDate(d));
+    }
+    return { dates, label: '本周' };
+  } else {
+    // 本月1号到现在
+    const dates = [];
+    for (let d = 1; d <= now.getDate(); d++) {
+      dates.push(`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`);
+    }
+    return { dates, label: '本月' };
+  }
+}
+
+function formatDate(d) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function renderSummary() {
+  renderCompletionRate();
+  renderStreaks();
+  renderReadingSummary();
+  renderGoals();
+}
+
+/* 完成率 */
+function renderCompletionRate() {
+  const { dates } = getDateRange(summaryPeriod);
+  const totalItems = appData.checkinItems.length;
+  let totalChecks = 0;
+  let possibleChecks = 0;
+
+  dates.forEach(date => {
+    const data = appData.checkins[date];
+    if (data && data.items) {
+      appData.checkinItems.forEach(item => {
+        possibleChecks++;
+        if (data.items[item.label] === true) totalChecks++;
+      });
+    }
+  });
+
+  const rate = possibleChecks > 0 ? Math.round((totalChecks / possibleChecks) * 100) : 0;
+  $('progressBar').style.width = rate + '%';
+  $('progressText').textContent = '完成 ' + totalChecks + '/' + possibleChecks + ' 次打卡';
+
+  // 颜色变化
+  if (rate >= 80) $('progressBar').style.background = 'linear-gradient(90deg, #81C784, #66BB6A)';
+  else if (rate >= 50) $('progressBar').style.background = 'linear-gradient(90deg, #C8E6C9, #81C784)';
+  else $('progressBar').style.background = 'linear-gradient(90deg, #E8F5E9, #A5D6A7)';
+}
+
+/* 连续打卡 */
+function renderStreaks() {
+  const allDates = Object.keys(appData.checkins).sort().reverse();
+  let html = '';
+
+  appData.checkinItems.forEach(item => {
+    let streak = 0;
+    const today = getToday();
+    // 从今天开始往前数，今天没打卡也算连续中断
+    for (const date of allDates) {
+      if (date > today) continue;
+      if (appData.checkins[date] && appData.checkins[date].items && appData.checkins[date].items[item.label] === true) {
+        // 检查日期是否连续
+        const expectedDate = new Date(today);
+        expectedDate.setDate(expectedDate.getDate() - streak);
+        const expected = formatDate(expectedDate);
+        if (date === expected) {
+          streak++;
+        } else if (streak === 0 && date === today) {
+          streak++;
+        } else {
+          break;
+        }
+      } else if (date === today) {
+        break;
+      }
+    }
+
+    // 更简单的方法：从今天往前数连续天数
+    streak = 0;
+    const checkDate = new Date();
+    while (true) {
+      const dateStr = formatDate(checkDate);
+      if (appData.checkins[dateStr] && appData.checkins[dateStr].items && appData.checkins[dateStr].items[item.label] === true) {
+        streak++;
+        checkDate.setDate(checkDate.getDate() - 1);
+      } else {
+        break;
+      }
+    }
+
+    if (streak > 0) {
+      html += '<div class="streak-item">';
+      html += '<span class="streak-icon">' + item.icon + '</span>';
+      html += '<span>' + item.label + '</span>';
+      html += '<span class="streak-count">' + streak + '天</span>';
+      html += '</div>';
+    }
+  });
+
+  if (!html) html = '<span class="no-data">还没有连续打卡记录，从今天开始吧！</span>';
+  $('streakList').innerHTML = html;
+}
+
+/* 阅读小结 */
+function renderReadingSummary() {
+  const { dates } = getDateRange(summaryPeriod);
+  const allBooks = [];
+
+  dates.forEach(date => {
+    const data = appData.checkins[date];
+    if (data && data.reading && data.reading.books) {
+      data.reading.books.forEach(book => {
+        if (book.title) {
+          allBooks.push({ date, ...book });
+        }
+      });
+    }
+  });
+
+  if (allBooks.length === 0) {
+    $('readingSummary').innerHTML = '<span class="no-data">暂无阅读记录</span>';
+    return;
+  }
+
+  // 按书名合并感悟
+  const bookMap = {};
+  allBooks.forEach(book => {
+    if (!bookMap[book.title]) {
+      bookMap[book.title] = [];
+    }
+    if (book.thought) {
+      bookMap[book.title].push(book.thought);
+    }
+  });
+
+  let html = '';
+  Object.entries(bookMap).forEach(([title, thoughts]) => {
+    html += '<div class="reading-book-item">';
+    html += '<div class="reading-book-title">《' + escapeHtml(title) + '》</div>';
+    thoughts.forEach(t => {
+      html += '<div class="reading-book-thought">💭 ' + escapeHtml(t) + '</div>';
+    });
+    html += '</div>';
+  });
+  html += '<div style="margin-top:8px;font-size:12px;color:var(--text-light)">共' + Object.keys(bookMap).length + '本书，' + allBooks.length + '次记录</div>';
+
+  $('readingSummary').innerHTML = html;
+}
+
+/* ================================================================
+   目标管理模块
+   ================================================================ */
+
+function getGoalKey() {
+  const now = new Date();
+  if (summaryPeriod === 'week') {
+    return getWeekKey(formatDate(now));
+  } else {
+    return getMonthKey(formatDate(now));
+  }
+}
+
+function renderGoals() {
+  const key = getGoalKey();
+  const periodGoals = (appData.goals[summaryPeriod === 'week' ? 'weekly' : 'monthly'][key] || {}).goals || [];
+  let html = '';
+
+  periodGoals.forEach((goal, gi) => {
+    html += '<div class="goal-item">';
+    html += '<span class="goal-check' + (goal.done ? ' done' : '') + '" data-action="toggleGoal" data-gi="' + gi + '"></span>';
+    html += '<span class="goal-text' + (goal.done ? ' finished' : '') + '">' + escapeHtml(goal.text) + '</span>';
+    if (goal.reward) {
+      html += '<span class="goal-reward">🎁 ' + escapeHtml(goal.reward) + '</span>';
+    }
+    html += '<button class="goal-delete" data-action="deleteGoal" data-gi="' + gi + '">✕</button>';
+    html += '</div>';
+  });
+
+  if (!html) html = '<span class="no-data" style="display:block;margin-bottom:8px;">还没有目标，设定一个吧！</span>';
+  $('goalList').innerHTML = html;
+}
+
+function addGoal() {
+  const textInput = $('goalTextInput');
+  const rewardInput = $('goalRewardInput');
+  const text = textInput.value.trim();
+  if (!text) return;
+
+  const key = getGoalKey();
+  const periodKey = summaryPeriod === 'week' ? 'weekly' : 'monthly';
+  if (!appData.goals[periodKey][key]) {
+    appData.goals[periodKey][key] = { goals: [] };
+  }
+  appData.goals[periodKey][key].goals.push({
+    text: text,
+    reward: rewardInput.value.trim(),
+    done: false
+  });
+
+  saveData(appData);
+  textInput.value = '';
+  rewardInput.value = '';
+  renderGoals();
+  showToast('目标已添加 ✓');
+}
+
+function toggleGoal(gi) {
+  const key = getGoalKey();
+  const periodKey = summaryPeriod === 'week' ? 'weekly' : 'monthly';
+  const goals = (appData.goals[periodKey][key] || {}).goals || [];
+  if (gi < goals.length) {
+    goals[gi].done = !goals[gi].done;
+    saveData(appData);
+    renderGoals();
+  }
+}
+
+function deleteGoal(gi) {
+  const key = getGoalKey();
+  const periodKey = summaryPeriod === 'week' ? 'weekly' : 'monthly';
+  const goals = (appData.goals[periodKey][key] || {}).goals || [];
+  if (gi < goals.length) {
+    goals.splice(gi, 1);
+    saveData(appData);
+    renderGoals();
+  }
+}
+
+/* ================================================================
+   事件委托
+   ================================================================ */
+
+// 打卡项卡片内的点击事件
+$('checkinCard').addEventListener('click', function(e) {
+  const target = e.target;
+  const action = target.dataset.action;
+  const idx = parseInt(target.dataset.idx);
+
+  if (action === 'toggle') {
+    toggleCheckin(idx);
+  } else if (action === 'edit') {
+    editCheckinItem(idx);
+  } else if (action === 'delete') {
+    deleteCheckinItem(idx);
+  } else if (action === 'addBook') {
+    addBook(idx);
+  }
+});
+
+// 原因输入框变化
+$('checkinCard').addEventListener('input', function(e) {
+  const target = e.target;
+  if (target.classList.contains('reason-input')) {
+    const idx = parseInt(target.dataset.idx);
+    saveReason(idx, target.value);
+  } else if (target.classList.contains('book-title')) {
+    const idx = parseInt(target.dataset.idx);
+    const bi = parseInt(target.dataset.bi);
+    saveBookData(idx, bi, 'title', target.value);
+  } else if (target.classList.contains('book-thought')) {
+    const idx = parseInt(target.dataset.idx);
+    const bi = parseInt(target.dataset.bi);
+    saveBookData(idx, bi, 'thought', target.value);
+  }
+});
+
+// 添加打卡项
+$('btnAddItem').addEventListener('click', addCheckinItem);
+$('addItemInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') addCheckinItem();
+});
+
+// 复盘
+$('reflectionInput').addEventListener('input', function() {
+  saveReflection(this.value);
+});
+
+// 底部导航
+document.querySelector('.bottom-nav').addEventListener('click', function(e) {
+  const navItem = e.target.closest('.nav-item');
+  if (!navItem) return;
+  const tabName = navItem.dataset.tab;
+  if (tabName) switchTab(tabName);
+});
+
+// 日历点击（日期点击 + 翻月）
+$('calendarGrid').addEventListener('click', function(e) {
+  const dayEl = e.target.closest('.calendar-day');
+  if (!dayEl) return;
+  const dateStr = dayEl.dataset.date;
+  if (dateStr) showDateDetail(dateStr);
+});
+
+$('btnPrevMonth').addEventListener('click', function() {
+  calendarMonth--;
+  if (calendarMonth < 0) { calendarMonth = 11; calendarYear--; }
+  renderCalendar(calendarYear, calendarMonth);
+});
+
+$('btnNextMonth').addEventListener('click', function() {
+  calendarMonth++;
+  if (calendarMonth > 11) { calendarMonth = 0; calendarYear++; }
+  renderCalendar(calendarYear, calendarMonth);
+});
+
+// 弹窗关闭
+$('modalOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// 金句刷新
+$('quoteBox').addEventListener('click', refreshQuote);
+
+// 小结页 — 周期切换
+document.querySelectorAll('.period-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    summaryPeriod = this.dataset.period;
+    renderSummary();
+  });
+});
+
+// 小结页 — 添加目标
+$('btnAddGoal').addEventListener('click', addGoal);
+$('goalTextInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') addGoal();
+});
+
+// 小结页 — 目标操作（事件委托）
+$('goalList').addEventListener('click', function(e) {
+  const target = e.target;
+  const action = target.dataset.action;
+  const gi = parseInt(target.dataset.gi);
+  if (action === 'toggleGoal') toggleGoal(gi);
+  else if (action === 'deleteGoal') deleteGoal(gi);
+});
+
+// 键盘关闭弹窗
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeModal();
+});
+
+// 数据管理 — 导出
+$('btnExport').addEventListener('click', exportData);
+
+// 数据管理 — 导入
+$('btnImport').addEventListener('click', function() {
+  $('importFile').click();
+});
+$('importFile').addEventListener('change', function(e) {
+  if (e.target.files && e.target.files[0]) {
+    importData(e.target.files[0]);
+    e.target.value = '';
+  }
+});
+
+/* ================================================================
+   运动女孩模块
+   ================================================================ */
+
+function getExerciseStreak() {
+  // 找到打卡项中「运动」项
+  const exerciseItem = appData.checkinItems.find(item => item.label === '运动');
+  if (!exerciseItem) return 0;
+
+  let streak = 0;
+  const checkDate = new Date();
+  while (true) {
+    const dateStr = formatDate(checkDate);
+    if (appData.checkins[dateStr] && appData.checkins[dateStr].items && appData.checkins[dateStr].items['运动'] === true) {
+      streak++;
+      checkDate.setDate(checkDate.getDate() - 1);
+    } else {
+      break;
+    }
+  }
+  return streak;
+}
+
+function getExerciseStage(streak) {
+  if (streak >= 30) return 5;
+  if (streak >= 14) return 4;
+  if (streak >= 7) return 3;
+  if (streak >= 3) return 2;
+  return 1;
+}
+
+function getStageInfo(stage) {
+  const infos = {
+    1: { emoji: '🥚', name: '初始团子', hint: '连续运动3天就会开始变化哦~' },
+    2: { emoji: '🌱', name: '萌芽小苗', hint: '初见成效，继续加油！' },
+    3: { emoji: '🌿', name: '茁壮成长', hint: '已经坚持一周了，太棒了！' },
+    4: { emoji: '🌸', name: '含苞待放', hint: '坚持两周，状态越来越好！' },
+    5: { emoji: '✨', name: '活力少女', hint: '连续运动30天！你是最棒的！' }
+  };
+  return infos[stage];
+}
+
+function renderExerciseGirl() {
+  const streak = getExerciseStreak();
+  const stage = getExerciseStage(streak);
+  const info = getStageInfo(stage);
+  const container = $('girlStage');
+  const infoEl = $('girlInfo');
+
+  container.className = 'girl-stage girl-stage-' + stage;
+
+  let html = '';
+
+  // 头部
+  html += '<div class="girl-head">';
+  html += '<div class="girl-hair"></div>';
+
+  // 马尾辫（阶段3+）
+  if (stage >= 3) {
+    html += '<div class="girl-ponytail"></div>';
+  }
+
+  // 头带（阶段3）
+  if (stage === 3) {
+    html += '<div class="girl-headband"></div>';
+  }
+
+  // 小花（阶段5）
+  if (stage === 5) {
+    html += '<div class="girl-flower">🌸</div>';
+  }
+
+  // 面部
+  html += '<div class="girl-face">';
+
+  // 眉毛（阶段3+）
+  if (stage >= 3) {
+    html += '<div class="girl-eyebrow left"></div>';
+    html += '<div class="girl-eyebrow right"></div>';
+  }
+
+  html += '<div class="girl-eye left"></div>';
+  html += '<div class="girl-eye right"></div>';
+
+  // 星星眼（阶段5）
+  if (stage === 5) {
+    html += '<div class="girl-star l">⭐</div>';
+    html += '<div class="girl-star r">⭐</div>';
+  }
+
+  html += '<div class="girl-mouth"></div>';
+  html += '<div class="girl-blush left"></div>';
+  html += '<div class="girl-blush right"></div>';
+  html += '</div>'; // face
+
+  // 汗滴（阶段2）
+  if (stage === 2) {
+    html += '<div class="girl-sweat"></div>';
+  }
+
+  html += '</div>'; // head
+
+  // 身体
+  html += '<div class="girl-body"></div>';
+
+  // 庆祝粒子（阶段升级时触发）
+  if (stage >= 4) {
+    html += '<div class="girl-particles" id="girlParticles"></div>';
+  }
+
+  container.innerHTML = html;
+
+  // 阶段4+ 持续显示粒子
+  if (stage >= 4) {
+    spawnParticles();
+  }
+
+  // 信息
+  infoEl.innerHTML = info.emoji + ' <strong>' + info.name + '</strong> · 连续运动 <strong>' + streak + '</strong> 天<br><span style="font-size:12px;">' + info.hint + '</span>';
+}
+
+function spawnParticles() {
+  const particlesEl = document.getElementById('girlParticles');
+  if (!particlesEl) return;
+
+  const colors = ['#81C784', '#FFD54F', '#FF8A80', '#64B5F6', '#FFB74D', '#CE93D8'];
+  let html = '';
+  for (let i = 0; i < 12; i++) {
+    const x = Math.random() * 100;
+    const delay = Math.random() * 2;
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    html += '<div class="particle" style="left:' + x + '%;bottom:0;animation-delay:' + delay + 's;background:' + color + ';width:' + (3 + Math.random() * 4) + 'px;height:' + (3 + Math.random() * 4) + 'px;"></div>';
+  }
+  particlesEl.innerHTML = html;
+
+  // 持续刷新粒子
+  setTimeout(() => {
+    if (particlesEl.parentElement && particlesEl.parentElement.classList.contains('girl-stage-' + getExerciseStage(getExerciseStreak()))) {
+      spawnParticles();
+    }
+  }, 2000);
+}
+
+/* ================================================================
+   猫咪彩蛋模块
+   ================================================================ */
+
+const CAT_EMOJIS = ['🐱', '😺', '😸', '😹', '😻', '😼', '😽', '🙀', '😿', '😾',
+  '🐈', '🐈⬛', '🐾', '🦁', '🐯', '🐱‍👤', '🐱‍💻', '🐱‍🐉'];
+
+function spawnCats() {
+  const layer = $('catLayer');
+  const count = 1 + Math.floor(Math.random() * 3); // 1-3 只
+
+  for (let i = 0; i < count; i++) {
+    setTimeout(() => {
+      const cat = document.createElement('div');
+      cat.className = 'cat-fall';
+      cat.textContent = CAT_EMOJIS[Math.floor(Math.random() * CAT_EMOJIS.length)];
+      cat.style.left = (5 + Math.random() * 85) + '%';
+      cat.style.animationDuration = (3 + Math.random() * 3) + 's';
+      cat.style.animationDelay = '0s';
+      cat.style.fontSize = (30 + Math.random() * 30) + 'px';
+
+      layer.appendChild(cat);
+
+      // 动画结束后移除
+      setTimeout(() => {
+        if (cat.parentElement) cat.parentElement.removeChild(cat);
+      }, parseFloat(cat.style.animationDuration) * 1000 + 500);
+    }, i * 600); // 每只间隔 0.6 秒
+  }
+}
+
+/* ================================================================
+   数据导入导出模块
+   ================================================================ */
+
+function exportData() {
+  const data = loadData();
+  const json = JSON.stringify(data, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  const now = new Date();
+  const filename = '打卡备份_' + now.getFullYear() + '-' +
+    String(now.getMonth()+1).padStart(2,'0') + '-' +
+    String(now.getDate()).padStart(2,'0') + '.json';
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('备份文件已下载 ✓');
+}
+
+function importData(file) {
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!data.version || !data.checkins || !data.checkinItems) {
+        showToast('文件格式不正确，无法导入');
+        return;
+      }
+      if (!confirm('导入将覆盖当前所有数据，确定继续吗？')) return;
+      appData = data;
+      appData = ensureTodayData(appData);
+      saveData(appData);
+      loadReflection();
+      renderCheckinList();
+      renderExerciseGirl();
+      if (currentTab === 'tab-summary') renderSummary();
+      if (currentTab === 'tab-calendar') {
+        const now = new Date();
+        renderCalendar(now.getFullYear(), now.getMonth());
+      }
+      showToast('数据导入成功 ✓');
+    } catch (err) {
+      showToast('文件解析失败，请检查文件是否损坏');
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ================================================================
+   初始化
+   ================================================================ */
+
+function init() {
+  loadReflection();
+  renderCheckinList();
+  renderExerciseGirl();
+  const now = new Date();
+  calendarYear = now.getFullYear();
+  calendarMonth = now.getMonth();
+  renderCalendar(calendarYear, calendarMonth);
+  $('quoteBox').textContent = randomQuote();
+  setTimeout(spawnCats, 500);
+}
+
+document.addEventListener('DOMContentLoaded', init);
+// 页面隐藏/关闭时确保保存
+document.addEventListener('visibilitychange', function() {
+  if (document.hidden) saveData(appData);
+});
+window.addEventListener('beforeunload', function() {
+  saveData(appData);
+});
+</script>
+</body>
+</html>
