@@ -3,7 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>每日打卡 · 治愈小日常</title>
+<title>绿芽日记</title>
+<!-- PWA：添加到桌面后像原生 App 一样使用 -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="绿芽日记">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#81C784">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><rect width='180' height='180' rx='36' fill='%2381C784'/><text x='90' y='120' text-anchor='middle' font-size='100'>🌱</text></svg>">
 <style>
 /* ===== CSS 变量 — 淡绿治愈系 ===== */
 :root {
@@ -214,6 +221,33 @@ body {
 }
 
 .reading-area.show { display: flex; flex-direction: column; gap: 6px; }
+
+/* 工作/学习详情区 */
+.detail-area {
+  margin-top: 8px;
+  margin-left: 32px;
+  display: none;
+}
+
+.detail-area.show { display: block; }
+
+.detail-input {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--primary-light);
+  border-radius: var(--radius-input);
+  background: #FAFFFA;
+  font-size: 13px;
+  color: var(--text);
+  font-family: inherit;
+  resize: none;
+  outline: none;
+  transition: border-color 0.3s ease;
+}
+
+.detail-input:focus { border-color: var(--primary); }
+
+.detail-input::placeholder { color: var(--text-light); }
 
 .reading-input {
   width: 100%;
@@ -659,35 +693,102 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 0;
+  padding: 8px 0;
   font-size: 14px;
+  border-bottom: 1px solid var(--divider);
+  cursor: pointer;
+  user-select: none;
 }
 
-.modal-item .dot {
-  width: 8px; height: 8px;
-  border-radius: 50%;
+.modal-item .checkbox {
   flex-shrink: 0;
 }
 
-.dot.done { background: var(--primary); }
-.dot.undone { background: #E0E0E0; }
+.modal-item-label {
+  flex: 1;
+  font-size: 14px;
+}
+
+.modal-item-label.done {
+  text-decoration: line-through;
+  color: var(--text-light);
+}
 
 .modal-reason {
+  margin-left: 32px;
+  margin-bottom: 6px;
+}
+
+.modal-reason-input {
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--warn-border);
+  border-radius: var(--radius-input);
+  background: var(--warn);
   font-size: 12px;
-  color: var(--text-secondary);
-  margin-left: 16px;
+  font-family: inherit;
+  resize: none;
+  outline: none;
+}
+
+.modal-reason-input:focus { border-color: #FFB74D; }
+
+.modal-reflection-edit {
+  margin-top: 12px;
+}
+
+.modal-reflection-edit textarea {
+  width: 100%;
+  min-height: 80px;
+  padding: 10px;
+  border: 1px solid var(--primary-light);
+  border-radius: var(--radius-input);
+  font-size: 13px;
+  font-family: inherit;
+  line-height: 1.6;
+  resize: vertical;
+  outline: none;
+}
+
+.modal-reflection-edit textarea:focus { border-color: var(--primary); }
+
+.modal-reading-item {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 6px;
+  margin-left: 32px;
+}
+
+.modal-reading-item input {
+  flex: 1;
+  padding: 6px 10px;
+  border: 1px solid var(--primary-light);
+  border-radius: var(--radius-input);
+  font-size: 12px;
+  font-family: inherit;
+  outline: none;
+}
+
+.modal-reading-item input:focus { border-color: var(--primary); }
+
+.modal-detail-area {
+  margin-left: 32px;
   margin-bottom: 4px;
 }
 
-.modal-reflection {
-  margin-top: 12px;
-  padding: 10px;
-  background: var(--primary-pale);
-  border-radius: 8px;
-  font-size: 13px;
-  color: var(--text-secondary);
-  line-height: 1.6;
+.modal-detail-input {
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--primary-light);
+  border-radius: var(--radius-input);
+  background: #FAFFFA;
+  font-size: 12px;
+  font-family: inherit;
+  resize: none;
+  outline: none;
 }
+
+.modal-detail-input:focus { border-color: var(--primary); }
 
 /* ===== Toast 提示 ===== */
 .toast {
@@ -1410,6 +1511,31 @@ body {
 <script>
 'use strict';
 
+// PWA manifest（blob URL 方案，支持添加到桌面）
+(function() {
+  const manifest = {
+    name: '绿芽日记',
+    short_name: '绿芽日记',
+    start_url: location.href,
+    display: 'standalone',
+    orientation: 'portrait',
+    background_color: '#F0F7F4',
+    theme_color: '#81C784',
+    description: '每天浇一点水，你会看见自己发芽',
+    icons: [{
+      src: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192"><rect width="192" height="192" rx="40" fill="#81C784"/><text x="96" y="128" text-anchor="middle" font-size="100">🌱</text></svg>'),
+      sizes: '192x192',
+      type: 'image/svg+xml'
+    }]
+  };
+  const blob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('link');
+  link.rel = 'manifest';
+  link.href = url;
+  document.head.appendChild(link);
+})();
+
 /* ================================================================
    数据管理模块
    ================================================================ */
@@ -1420,8 +1546,8 @@ const DEFAULT_ITEMS = [
   { id: 'zaoqi',    label: '早起',   icon: '🌅', hasReason: false, isReading: false },
   { id: 'yundong',  label: '运动',   icon: '🏃', hasReason: false, isReading: false },
   { id: 'yuedu',    label: '阅读',   icon: '📖', hasReason: false, isReading: true  },
-  { id: 'xuexi',    label: '学习',   icon: '📚', hasReason: false, isReading: false },
-  { id: 'gongzuo',  label: '工作',   icon: '💼', hasReason: false, isReading: false },
+  { id: 'xuexi',    label: '学习',   icon: '📚', hasReason: false, isReading: false, hasDetail: true },
+  { id: 'gongzuo',  label: '工作',   icon: '💼', hasReason: false, isReading: false, hasDetail: true },
   { id: 'buaoye',   label: '不熬夜', icon: '🌙', hasReason: true,  isReading: false },
   { id: 'bulvjiao', label: '不焦虑', icon: '😊', hasReason: true,  isReading: false }
 ];
@@ -1491,6 +1617,7 @@ function ensureTodayData(data) {
     data.checkins[today] = {
       items: {},
       reasons: {},
+      details: {},
       reflection: '',
       reading: { books: [] }
     };
@@ -1513,6 +1640,15 @@ function ensureTodayData(data) {
    ================================================================ */
 
 let appData = loadData();
+// 同步默认项的新属性（如 hasDetail）到已有数据
+DEFAULT_ITEMS.forEach(def => {
+  const existing = appData.checkinItems.find(it => it.label === def.label);
+  if (existing) {
+    existing.hasDetail = def.hasDetail;
+    existing.hasReason = def.hasReason;
+    existing.isReading = def.isReading;
+  }
+});
 appData = ensureTodayData(appData);
 saveData(appData);
 let currentTab = 'tab-today';
@@ -1578,6 +1714,14 @@ function renderCheckinList() {
       html += '  </div>';
     }
 
+    // 工作/学习详情区（勾选后填写大致干了什么）
+    if (item.hasDetail) {
+      const detail = todayData.details && todayData.details[item.label] ? todayData.details[item.label] : '';
+      html += '  <div class="detail-area' + (isChecked ? ' show' : '') + '">';
+      html += '    <textarea class="detail-input" data-idx="' + idx + '" placeholder="今天' + item.label + '大致干了什么..." rows="2">' + escapeHtml(detail) + '</textarea>';
+      html += '  </div>';
+    }
+
     html += '</div>';
   });
 
@@ -1608,6 +1752,15 @@ function saveReason(idx, value) {
   const item = appData.checkinItems[idx];
   if (!item) return;
   appData.checkins[today].reasons[item.label] = value;
+  saveData(appData);
+}
+
+function saveDetail(idx, value) {
+  const today = getToday();
+  const item = appData.checkinItems[idx];
+  if (!item) return;
+  if (!appData.checkins[today].details) appData.checkins[today].details = {};
+  appData.checkins[today].details[item.label] = value;
   saveData(appData);
 }
 
@@ -1804,46 +1957,138 @@ function renderCalendar(year, month) {
   grid.innerHTML = html;
 }
 
+let modalDate = null;
+
 function showDateDetail(dateStr) {
-  const data = appData.checkins[dateStr];
-  if (!data) {
-    showToast('这一天还没有记录');
-    return;
+  modalDate = dateStr;
+  // 确保该日期有数据
+  if (!appData.checkins[dateStr]) {
+    appData.checkins[dateStr] = { items: {}, reasons: {}, reflection: '', reading: { books: [] } };
+    appData.checkinItems.forEach(item => {
+      appData.checkins[dateStr].items[item.label] = false;
+    });
+  }
+  if (!appData.checkins[dateStr].reading) {
+    appData.checkins[dateStr].reading = { books: [] };
   }
 
-  let html = '<div class="modal-title">📅 ' + dateStr + '</div>';
+  const data = appData.checkins[dateStr];
+  const isToday = dateStr === getToday();
+  let html = '<div class="modal-title">📅 ' + dateStr + (isToday ? ' (今天)' : '') + '</div>';
 
-  appData.checkinItems.forEach(item => {
+  appData.checkinItems.forEach((item, idx) => {
     const done = data.items[item.label] === true;
-    html += '<div class="modal-item">';
-    html += '<span class="dot ' + (done ? 'done' : 'undone') + '"></span>';
-    html += '<span>' + item.icon + ' ' + item.label + (done ? ' ✓' : '') + '</span>';
+    html += '<div class="modal-item" data-action="modalToggle" data-idx="' + idx + '">';
+    html += '<span class="checkbox' + (done ? ' checked' : '') + '"></span>';
+    html += '<span class="checkin-icon">' + item.icon + '</span>';
+    html += '<span class="modal-item-label' + (done ? ' done' : '') + '">' + item.label + '</span>';
     html += '</div>';
-    if (!done && data.reasons && data.reasons[item.label]) {
-      html += '<div class="modal-reason">原因：' + escapeHtml(data.reasons[item.label]) + '</div>';
+
+    // 原因输入区
+    const reason = data.reasons && data.reasons[item.label] ? data.reasons[item.label] : '';
+    html += '<div class="modal-reason' + (!done ? '' : '') + '" id="modalReason' + idx + '" style="' + (done ? 'display:none' : '') + '">';
+    html += '<textarea class="modal-reason-input" data-idx="' + idx + '" data-field="reason" placeholder="' + (item.hasReason ? '记录一下今天的情况...' : '为什么没完成呢？') + '" rows="2">' + escapeHtml(reason) + '</textarea>';
+    html += '</div>';
+
+    // 阅读扩展
+    if (item.isReading) {
+      const books = data.reading ? data.reading.books || [] : [];
+      html += '<div class="modal-reading-area" id="modalReading' + idx + '" style="' + (!done ? 'display:none' : '') + '">';
+      books.forEach((book, bi) => {
+        html += '<div class="modal-reading-item">';
+        html += '<input class="modal-reading-input" data-idx="' + idx + '" data-bi="' + bi + '" data-field="title" placeholder="书名" value="' + escapeHtml(book.title || '') + '">';
+        html += '<input class="modal-reading-input" data-idx="' + idx + '" data-bi="' + bi + '" data-field="thought" placeholder="感悟" value="' + escapeHtml(book.thought || '') + '">';
+        html += '</div>';
+      });
+      html += '<button class="btn-add" data-action="modalAddBook" data-idx="' + idx + '" style="font-size:11px;margin:4px 0 0 32px;">+ 添加书籍</button>';
+      html += '</div>';
+    }
+
+    // 工作/学习详情
+    if (item.hasDetail) {
+      const detail = data.details && data.details[item.label] ? data.details[item.label] : '';
+      html += '<div class="modal-detail-area" id="modalDetail' + idx + '" style="' + (!done ? 'display:none' : '') + '">';
+      html += '<textarea class="modal-detail-input" data-idx="' + idx + '" placeholder="今天' + item.label + '大致干了什么..." rows="2">' + escapeHtml(detail) + '</textarea>';
+      html += '</div>';
     }
   });
 
-  if (data.reading && data.reading.books && data.reading.books.length > 0) {
-    html += '<div style="margin-top:10px;font-size:14px;font-weight:600;">📚 阅读记录</div>';
-    data.reading.books.forEach(book => {
-      if (book.title) {
-        html += '<div class="modal-reason">《' + escapeHtml(book.title) + '》— ' + escapeHtml(book.thought || '暂无感悟') + '</div>';
-      }
-    });
-  }
+  // 复盘
+  html += '<div class="modal-reflection-edit">';
+  html += '<div style="font-size:14px;font-weight:600;margin-bottom:6px;">📝 当日复盘</div>';
+  html += '<textarea id="modalReflection" placeholder="写写总结和小心得...">' + escapeHtml(data.reflection || '') + '</textarea>';
+  html += '</div>';
 
-  if (data.reflection) {
-    html += '<div style="margin-top:10px;font-size:14px;font-weight:600;">📝 当日复盘</div>';
-    html += '<div class="modal-reflection">' + escapeHtml(data.reflection) + '</div>';
-  }
+  // 按钮
+  html += '<div style="display:flex;gap:10px;margin-top:14px;">';
+  html += '<button class="modal-close" onclick="closeModal()" style="flex:1;margin:0;background:#ccc;">关闭</button>';
+  html += '<button class="modal-close" onclick="saveModalData()" style="flex:1;margin:0;">保存打卡</button>';
+  html += '</div>';
 
-  html += '<button class="modal-close" onclick="closeModal()">关闭</button>';
   $('modalCard').innerHTML = html;
   $('modalOverlay').classList.add('show');
 }
 
+function saveModalData() {
+  if (!modalDate) return;
+  const data = appData.checkins[modalDate];
+
+  // 保存复盘
+  const refEl = document.getElementById('modalReflection');
+  if (refEl) data.reflection = refEl.value;
+
+  // 保存 reading 书籍数据
+  const readingInputs = document.querySelectorAll('.modal-reading-input');
+  readingInputs.forEach(input => {
+    const idx = parseInt(input.dataset.idx);
+    const bi = parseInt(input.dataset.bi);
+    const field = input.dataset.field;
+    const item = appData.checkinItems[idx];
+    if (!item || !item.isReading) return;
+    if (!data.reading) data.reading = { books: [] };
+    if (bi < data.reading.books.length) {
+      data.reading.books[bi][field] = input.value;
+    }
+  });
+
+  // 保存原因
+  const reasonInputs = document.querySelectorAll('.modal-reason-input');
+  reasonInputs.forEach(input => {
+    const idx = parseInt(input.dataset.idx);
+    const item = appData.checkinItems[idx];
+    if (!item) return;
+    if (!data.reasons) data.reasons = {};
+    data.reasons[item.label] = input.value;
+  });
+
+  // 保存工作/学习详情
+  const detailInputs = document.querySelectorAll('.modal-detail-input');
+  detailInputs.forEach(input => {
+    const idx = parseInt(input.dataset.idx);
+    const item = appData.checkinItems[idx];
+    if (!item) return;
+    if (!data.details) data.details = {};
+    data.details[item.label] = input.value;
+  });
+
+  saveData(appData);
+
+  // 刷新视图
+  if (modalDate === getToday()) {
+    loadReflection();
+    renderCheckinList();
+    renderExerciseGirl();
+  }
+  // 刷新日历（更新完成度颜色）
+  const now = new Date();
+  renderCalendar(now.getFullYear(), now.getMonth());
+
+  closeModal();
+  showToast('已保存 ✓');
+}
+
 function closeModal() {
+  modalDate = null;
   $('modalOverlay').classList.remove('show');
 }
 
@@ -2158,12 +2403,15 @@ $('checkinCard').addEventListener('click', function(e) {
   }
 });
 
-// 原因输入框变化
+// 原因/详情/阅读输入框变化
 $('checkinCard').addEventListener('input', function(e) {
   const target = e.target;
   if (target.classList.contains('reason-input')) {
     const idx = parseInt(target.dataset.idx);
     saveReason(idx, target.value);
+  } else if (target.classList.contains('detail-input')) {
+    const idx = parseInt(target.dataset.idx);
+    saveDetail(idx, target.value);
   } else if (target.classList.contains('book-title')) {
     const idx = parseInt(target.dataset.idx);
     const bi = parseInt(target.dataset.bi);
@@ -2217,6 +2465,87 @@ $('btnNextMonth').addEventListener('click', function() {
 // 弹窗关闭
 $('modalOverlay').addEventListener('click', function(e) {
   if (e.target === this) closeModal();
+});
+
+// 弹窗内打卡勾选 + 添加书籍（事件委托）
+$('modalCard').addEventListener('click', function(e) {
+  const target = e.target;
+
+  // 勾选
+  const itemEl = target.closest('.modal-item');
+  if (itemEl && itemEl.dataset.action === 'modalToggle') {
+    const idx = parseInt(itemEl.dataset.idx);
+    const item = appData.checkinItems[idx];
+    if (!item || !modalDate) return;
+    const data = appData.checkins[modalDate];
+    data.items[item.label] = !data.items[item.label];
+    const nowDone = data.items[item.label];
+
+    // 切换 checkbox 样式
+    const cb = itemEl.querySelector('.checkbox');
+    const labelEl = itemEl.querySelector('.modal-item-label');
+    if (cb) {
+      cb.classList.toggle('checked', nowDone);
+      if (nowDone) cb.style.animation = 'popIn 0.3s ease';
+    }
+    if (labelEl) labelEl.classList.toggle('done', nowDone);
+
+    // 显示/隐藏原因区
+    const reasonEl = document.getElementById('modalReason' + idx);
+    if (reasonEl) reasonEl.style.display = nowDone ? 'none' : '';
+
+    // 显示/隐藏阅读区
+    if (item.isReading) {
+      const readingEl = document.getElementById('modalReading' + idx);
+      if (readingEl) readingEl.style.display = nowDone ? '' : 'none';
+    }
+
+    // 显示/隐藏工作学习详情区
+    if (item.hasDetail) {
+      const detailEl = document.getElementById('modalDetail' + idx);
+      if (detailEl) detailEl.style.display = nowDone ? '' : 'none';
+    }
+
+    // 即时保存勾选状态
+    saveData(appData);
+    return;
+  }
+
+  // 添加书籍
+  if (target.dataset.action === 'modalAddBook') {
+    const idx = parseInt(target.dataset.idx);
+    const item = appData.checkinItems[idx];
+    if (!item || !modalDate) return;
+    const data = appData.checkins[modalDate];
+    // 先保存当前表单状态
+    const refEl = document.getElementById('modalReflection');
+    if (refEl) data.reflection = refEl.value;
+    const reasonInputs = document.querySelectorAll('.modal-reason-input');
+    reasonInputs.forEach(inp => {
+      const i = parseInt(inp.dataset.idx);
+      const it = appData.checkinItems[i];
+      if (it) {
+        if (!data.reasons) data.reasons = {};
+        data.reasons[it.label] = inp.value;
+      }
+    });
+    const readingInputs = document.querySelectorAll('.modal-reading-input');
+    readingInputs.forEach(inp => {
+      const i = parseInt(inp.dataset.idx);
+      const bi = parseInt(inp.dataset.bi);
+      const field = inp.dataset.field;
+      const it = appData.checkinItems[i];
+      if (it && it.isReading && data.reading && bi < data.reading.books.length) {
+        data.reading.books[bi][field] = inp.value;
+      }
+    });
+    // 添加新书
+    if (!data.reading) data.reading = { books: [] };
+    data.reading.books.push({ title: '', thought: '' });
+    saveData(appData);
+    showDateDetail(modalDate);
+    return;
+  }
 });
 
 // 金句刷新
