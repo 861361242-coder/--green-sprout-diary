@@ -153,6 +153,16 @@ body {
   text-decoration: line-through;
 }
 
+.evening-tag {
+  font-size: 10px;
+  color: #90A4AE;
+  background: #ECEFF1;
+  padding: 1px 6px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  letter-spacing: 1px;
+}
+
 /* 自定义勾选框 */
 .checkbox {
   width: 24px; height: 24px;
@@ -1544,7 +1554,7 @@ const STORAGE_KEY = 'dailyCheckinApp';
 
 const DEFAULT_ITEMS = [
   { id: 'zaoqi',    label: '早起',   icon: '🌅', hasReason: false, isReading: false },
-  { id: 'yundong',  label: '运动',   icon: '🏃', hasReason: false, isReading: false },
+  { id: 'yundong',  label: '运动',   icon: '🏃', hasReason: false, isReading: false, hasDetail: true },
   { id: 'yuedu',    label: '阅读',   icon: '📖', hasReason: false, isReading: true  },
   { id: 'xuexi',    label: '学习',   icon: '📚', hasReason: false, isReading: false, hasDetail: true },
   { id: 'gongzuo',  label: '工作',   icon: '💼', hasReason: false, isReading: false, hasDetail: true },
@@ -1689,6 +1699,9 @@ function renderCheckinList() {
     html += '    <span class="checkbox' + (isChecked ? ' checked' : '') + '" data-action="toggle" data-idx="' + idx + '"></span>';
     html += '    <span class="checkin-icon">' + item.icon + '</span>';
     html += '    <span class="checkin-label' + (isChecked ? ' done' : '') + '">' + item.label + '</span>';
+    if (item.hasReason) {
+      html += '    <span class="evening-tag">晚间</span>';
+    }
     if (!item.isDefault) {
       html += '    <div class="item-actions">';
       html += '      <button class="btn-icon" data-action="edit" data-idx="' + idx + '" title="编辑">✏️</button>';
